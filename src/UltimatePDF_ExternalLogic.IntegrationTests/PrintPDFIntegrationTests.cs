@@ -56,6 +56,48 @@ public class PrintPDFIntegrationTests {
     }
 
     [IntegrationFact]
+    public void PrintPDF_DefaultPaper_ProducesUntaggedPdf() {
+        // Arrange
+        var ultimatePdf = NewUltimatePDF();
+
+        // Act
+        var pdf = PrintHelloWorld(ultimatePdf, new Paper());
+
+        // Assert — no structure tree, no MarkInfo
+        using var ms = new MemoryStream(pdf);
+        var doc = PdfReader.Open(ms, PdfDocumentOpenMode.Import);
+        Assert.False(doc.Internals.Catalog.Elements.ContainsKey("/StructTreeRoot"));
+        Assert.False(doc.Internals.Catalog.Elements.ContainsKey("/MarkInfo"));
+    }
+
+    [IntegrationFact]
+    public void PrintPDF_TaggedPDFRequested_ProducesTaggedPdf() {
+        // Arrange
+        var ultimatePdf = NewUltimatePDF();
+
+        // Act
+        var pdf = PrintHelloWorld(ultimatePdf, new Paper { TaggedPDF = true });
+
+        // Assert
+        using var ms = new MemoryStream(pdf);
+        var doc = PdfReader.Open(ms, PdfDocumentOpenMode.Import);
+        Assert.True(doc.Internals.Catalog.Elements.ContainsKey("/StructTreeRoot"));
+    }
+
+    private byte[] PrintHelloWorld(UltimatePDF_ExternalLogic ultimatePdf, Paper paper) =>
+        ultimatePdf.PrintPDF(
+            url: web.BaseUrl,
+            viewport: new Viewport { Width = 800, Height = 600 },
+            environment: new Environment(),
+            cookies: Array.Empty<Cookie>(),
+            paper: paper,
+            documentProperties: null,
+            timeoutSeconds: 60,
+            collectLogs: false,
+            attachFilesLogs: false,
+            logsZipFile: out _);
+
+    [IntegrationFact]
     public void PrintPDF_WithDocumentProperties_EmbedsAllMetadata() {
         // Arrange
         var ultimatePdf = NewUltimatePDF();

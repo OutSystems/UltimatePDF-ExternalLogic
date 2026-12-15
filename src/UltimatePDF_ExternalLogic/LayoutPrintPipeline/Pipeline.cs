@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using OutSystems.UltimatePDF_ExternalLogic.Management.Troubleshooting;
+using OutSystems.UltimatePDF_ExternalLogic.Utils;
 using PdfSharp.Drawing;
 using PdfSharp.Pdf;
 using PdfSharp.Pdf.Annotations;
@@ -22,20 +23,12 @@ internal class Pipeline {
 
     public bool HasLayouts { get { return layouts != null && layouts.Length > 0; } }
 
-    public async Task<byte[]> Render(IPage page, Logger logger) {
+    public async Task<byte[]> Render(IPage page, Logger logger, bool tagged = false) {
         using var activity = Activity.Current?.Source.StartActivity("Pipeline.Render");
         PdfDocument[] documents = new PdfDocument[layouts.Length];
 
-        PdfOptions mainContentOptions = new PdfOptions() {
-            OmitBackground = true,
-            PrintBackground = true,
-            PreferCSSPageSize = true,
-        };
-        PdfOptions otherOptions = new PdfOptions() {
-            OmitBackground = true,
-            PrintBackground = true,
-            PreferCSSPageSize = true,
-        };
+        PdfOptions mainContentOptions = PdfOptionsFactory.Create(tagged);
+        PdfOptions otherOptions = PdfOptionsFactory.Create(tagged);
 
         for (var i = 0; i < layouts.Length; i++) {
             await page.EvaluateFunctionAsync("window.UltimatePDF.selectLayout", i);

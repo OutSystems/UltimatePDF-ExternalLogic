@@ -59,11 +59,7 @@ public class UltimatePDF_ExternalLogic : IUltimatePDF_ExternalLogic {
             Height = viewport.Height
         };
 
-        var options = new PdfOptions() {
-            OmitBackground = true,
-            PrintBackground = true,
-            PreferCSSPageSize = true
-        };
+        var options = PdfOptionsFactory.Create(paper.TaggedPDF);
 
         if (paper.UseCustomPaper && paper.Width > 0 && paper.Height > 0) {
             options.Width = $"{paper.Width}cm";
