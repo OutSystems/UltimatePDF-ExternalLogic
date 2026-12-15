@@ -84,4 +84,41 @@ public class PipelineTests {
         var doc = PdfReader.Open(ms, PdfDocumentOpenMode.Import);
         Assert.Equal(2, doc.PageCount);
     }
+
+    [Fact]
+    public async Task Render_AllOverlays_RequestsUntaggedPdfForEveryPass() {
+        // Arrange — content, background, header and footer passes each call PdfDataAsync
+        var layouts = new[] {
+            new Pipeline.LayoutPrint { HasPageBackground = true, HasHeader = true, HasFooter = true }
+        };
+        var mock = BuildPageMock(layouts);
+        var page = mock.Object;
+        var pipeline = new Pipeline();
+        await pipeline.Initialize(page);
+
+        // Act
+        await pipeline.Render(page, NullLog);
+
+        // Assert — four passes, none of them tagged or with an outline
+        mock.Verify(p => p.PdfDataAsync(It.IsAny<PdfOptions>()), Times.Exactly(4));
+        mock.Verify(p => p.PdfDataAsync(It.Is<PdfOptions>(o => o.Tagged || o.Outline)), Times.Never);
+    }
+
+    [Fact]
+    public async Task Render_TaggedRequested_RequestsTaggedPdfForEveryPass() {
+        // Arrange — same overlays, with the tag tree explicitly requested
+        var layouts = new[] {
+            new Pipeline.LayoutPrint { HasPageBackground = true, HasHeader = true, HasFooter = true }
+        };
+        var mock = BuildPageMock(layouts);
+        var page = mock.Object;
+        var pipeline = new Pipeline();
+        await pipeline.Initialize(page);
+
+        // Act
+        await pipeline.Render(page, NullLog, tagged: true);
+
+        // Assert — every pass is tagged, so merged headers/footers match the main content
+        mock.Verify(p => p.PdfDataAsync(It.Is<PdfOptions>(o => o.Tagged && !o.Outline)), Times.Exactly(4));
+    }
 }

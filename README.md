@@ -175,6 +175,18 @@ warning is logged.
 | Source     | `/Source` (Info dictionary)                 | `Source`                          |
 | _(auto-populated)_ | `ModificationDate` (Info dictionary, set to embedding time) | `Creation Time` (set to embedding time) |
 
+### Tagged PDF output
+
+PDFs are generated **untagged** by default. Chromium's tagged output adds one structure element
+for every HTML element on the page; on OutSystems screens these are almost all untyped
+`/NonStruct` entries, and after the layout pipeline re-saves the document they are stored
+uncompressed, about 100 bytes per element. On a two-page invoice this was ~60% of the file.
+
+Set `Paper.TaggedPDF = True` in the External Logic `PrintPDF*` actions to generate the tag tree
+anyway (for example, when a downstream accessibility check requires one). The setting applies to
+the main content and to the page background, header and footer passes. The document outline stays
+disabled, because Chromium tags the document whenever an outline is requested.
+
 ### Static entities
 
 The following static entities provide predefined values for common paper and margin configurations.

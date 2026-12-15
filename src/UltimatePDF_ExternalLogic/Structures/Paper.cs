@@ -52,4 +52,17 @@ public struct Paper {
     /// </summary>
     [OSStructureField(Description = "Custom margin left")]
     public decimal MarginLeft;
+
+    /// <summary>
+    /// Generate a tagged (accessible) PDF
+    /// </summary>
+    /// <remarks>
+    /// Off by default. Chromium writes one structure element per DOM node, which on typical
+    /// OutSystems screens is mostly untyped /NonStruct content and can account for more than
+    /// half of the file size. Enable only when the tag tree is actually needed.
+    /// </remarks>
+    [OSStructureField(Description = "Generate a tagged (accessible) PDF. Tags add a structure element for every HTML element " +
+        "and can more than double the file size, so leave it off unless the PDF must carry a tag tree.",
+        DefaultValue = "False", IsMandatory = false)]
+    public bool TaggedPDF;
 }

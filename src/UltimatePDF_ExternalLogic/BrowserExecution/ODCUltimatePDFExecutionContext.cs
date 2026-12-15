@@ -51,7 +51,7 @@ internal class UltimatePDFExecutionContext {
         if (pipeline.HasLayouts) {
             logger.Log("Using UltimatePDF layout pipeline");
 
-            pdf = await pipeline.Render(pooled.Page, logger);
+            pdf = await pipeline.Render(pooled.Page, logger, options.Tagged);
             logger.Attach("output.pdf", pdf);
         } else {
             await InjectCustomStylesAsync(pooled.Page, ref options);
